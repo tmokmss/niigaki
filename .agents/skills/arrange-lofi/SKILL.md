@@ -5,7 +5,25 @@ description: 原曲の実音源を直接試聴し、タイムスタンプ付き�
 
 # 原曲を聴いて Lo-Fi に編曲する
 
-対象の録音を曲名、作者、収録作品で照合する。添付や手元のファイルを優先し、必要なら公式配信を探す。原音は作業用ディレクトリに置く。
+## 原曲を探す
+
+指定された音源・URLや添付、手元の原曲ファイルを優先する。手元にない場合はまず YouTube で「曲名 アーティスト名 作品名 サウンドトラック」を検索する。東方原曲なら「緑眼のジェラシー Team Shanghai Alice 東方地霊殿 サウンドトラック」のように指定する。
+
+```sh
+uvx --from 'yt-dlp[default]' yt-dlp --flat-playlist --print '%(title)s | %(channel)s | %(duration_string)s | %(url)s' "ytsearch5:$query"
+```
+
+候補から公式チャンネルやアーティストの Topic 配信を優先し、曲名・作者・収録作品・説明欄の配信元を照合する。アレンジ、演奏動画、試聴版、長時間ループを除き、該当する原曲の URL を選ぶ。確認した URL を `url` に設定し、全尺の音声を一時ディレクトリに取得する。
+
+```sh
+audio_dir=$(mktemp -d)
+source_file=$(uvx --from 'yt-dlp[default]' yt-dlp --js-runtimes node --no-playlist -f 'bestaudio/best' -o "$audio_dir/source.%(ext)s" --print after_move:filepath "$url")
+ffprobe -v error -show_entries format=duration -of csv=p=0 "$source_file"
+```
+
+試聴範囲の管理には取得ファイルの実測尺を使い、報告に出典 URL を添える。原曲の特定や取得に失敗したら別の公式配信を探し、必要ならユーザーに音源の提供を依頼する。
+
+## 原曲を聴く
 
 分析・編曲に入る前に、原曲のフル音源と総尺を確認し、冒頭から曲末まで直接聴く。ユーザーが試聴自体を特定区間に限定した場合は、その指定に従う。
 
