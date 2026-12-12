@@ -90,6 +90,9 @@ export type FuturePiece = {
 // m: [note, steps] with 24 steps (sixteenth-note triplets) per bar, so the sixteenths of two 3/4 bars fill one bar
 // open: low-pass opening 0-1, reached by the end of the bar
 export type LofiBar = {
+  low?: string;
+  pad?: boolean;
+  fill?: boolean;
   c: string[];
   c2?: string[];
   m?: [string, number][];
@@ -100,6 +103,7 @@ export type LofiBar = {
 };
 
 export type LofiPiece = {
+  groove?: "waltz";
   kind: "lofi";
   slug: string;
   title: string;
