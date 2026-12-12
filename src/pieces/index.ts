@@ -1,3 +1,4 @@
+import { patina } from "./patina";
 import { afterglow } from "./afterglow";
 import { badApple } from "./bad-apple";
 import { borderOfLife } from "./border-of-life";
@@ -25,4 +26,4 @@ import { verdigris } from "./verdigris";
 import { vertex } from "./vertex";
 import { voile } from "./voile";
 
-export const pieces = [badApple, greenEyedLofi, borderOfLife, necrofantasia, lunaticPrincess, satori, nativeFaith, owen, masterSpark, lunaDial, septette, kappaKawaii, greenEyedDnb, nazrin, kamigami, karakasa, kappa, voile, greenEyed, vertex, afterglow, sugarRush, undertow, verdigris, lanterns, snowLight];
+export const pieces = [patina, badApple, greenEyedLofi, borderOfLife, necrofantasia, lunaticPrincess, satori, nativeFaith, owen, masterSpark, lunaDial, septette, kappaKawaii, greenEyedDnb, nazrin, kamigami, karakasa, kappa, voile, greenEyed, vertex, afterglow, sugarRush, undertow, verdigris, lanterns, snowLight];

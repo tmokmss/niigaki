@@ -1,3 +1,4 @@
+import { renderWaltz } from "./waltz";
 import * as Tone from "tone";
 import type { LofiPiece } from "../pieces/types";
 import { collector, transpose, type Kit, type NoteEvent } from "./score";
@@ -12,6 +13,7 @@ const SNARE_LAG = 0.03;
 const cutoff = (open: number) => 300 * Math.pow(15, open);
 
 export function renderLofi(piece: LofiPiece) {
+  if (piece.groove === "waltz") return renderWaltz(piece);
   const beat = 60 / piece.bpm;
   const step = beat / 6;
   const barLen = beat * 4;
@@ -102,6 +104,19 @@ export function lofiKit(bpm: number): Kit {
   });
   lead.chain(new Tone.FeedbackDelay({ delayTime: beat * (2 / 3), feedback: 0.25, wet: 0.18 }), reverb);
 
+  const pluck = new Tone.PolySynth(Tone.Synth, {
+    oscillator: { type: "triangle" },
+    envelope: { attack: 0.003, decay: 0.16, sustain: 0.04, release: 0.22 },
+    volume: -11,
+  });
+  pluck.chain(new Tone.Panner(-0.32), new Tone.FeedbackDelay(beat * 0.75, 0.18).set({ wet: 0.21 }), reverb);
+  const pad = new Tone.PolySynth(Tone.Synth, {
+    oscillator: { type: "fatsawtooth", count: 3, spread: 12 },
+    envelope: { attack: 0.49, decay: 0.7, sustain: 0.73, release: 1.04 },
+    volume: -19,
+  });
+  pad.chain(new Tone.Filter(1250, "lowpass"), new Tone.Panner(0.22), reverb);
+
   const bass = new Tone.PolySynth(Tone.Synth, {
     oscillator: { type: "triangle" },
     envelope: { attack: 0.01, decay: 0.3, sustain: 0.7, release: 0.15 },
@@ -130,6 +145,8 @@ export function lofiKit(bpm: number): Kit {
       } else if (e.voice === "keys") {
         // roll the chord upwards
         e.notes.forEach((n, k) => keys.triggerAttackRelease(n, e.dur - k * 0.015, time + k * 0.015, e.vel));
+      } else if (e.voice === "pluck" || e.voice === "pad") {
+        (e.voice === "pluck" ? pluck : pad).triggerAttackRelease(e.notes, e.dur, time, e.vel);
       } else if (e.voice === "lead") {
         lead.triggerAttackRelease(e.notes, e.dur, time, e.vel);
       } else if (e.voice === "bass") {
@@ -145,6 +162,8 @@ export function lofiKit(bpm: number): Kit {
       }
     },
     releaseAll() {
+      pluck.releaseAll();
+      pad.releaseAll();
       keys.releaseAll();
       lead.releaseAll();
       bass.releaseAll();
