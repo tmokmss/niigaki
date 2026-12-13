@@ -1,0 +1,10 @@
+# acemusic を ACE_ROOT の中だけで動かすための環境変数。各スクリプトが source する。
+export ACE_ROOT="${ACE_ROOT:-$HOME/projects/ace-music-flash-local}"
+export XDG_CONFIG_HOME="$ACE_ROOT/xdg/config"
+export XDG_DATA_HOME="$ACE_ROOT/xdg/data"
+export ACEMUSIC_PYTHON="$ACE_ROOT/repo/.venv/bin/python"
+export UV_PROJECT_ENVIRONMENT="$ACE_ROOT/repo/.venv"
+export PATH="$ACE_ROOT/bin:$PATH"
+ACE_MODELS="$ACE_ROOT/models"
+ACE_SONGS="$ACE_ROOT/xdg/data/acemusic/songs"
+SKILL_SCRIPTS="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)"
